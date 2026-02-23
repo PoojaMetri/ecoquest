@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoQuest - Gamified Eco App</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  body { margin: 0; font-family: 'Segoe UI', sans-serif; background: #e8f5e9; color: #333; }
+  header { background: #4caf50; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; }
+  .container { padding: 15px; max-width: 400px; margin: auto; }
+  .card { background: white; border-radius: 15px; padding: 20px; margin-bottom: 20px; box-shadow: 0px 5px 15px rgba(0,0,0,0.1); }
+  .card h2 { margin: 0; font-size: 20px; color: #4caf50; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+  .grid-item { background: #f1f8e9; border-radius: 10px; text-align: center; padding: 20px 0; cursor: pointer; transition: transform 0.2s; }
+  .grid-item:hover { transform: scale(1.05); background: #dcedc8; }
+  .grid-item i { font-size: 30px; margin-bottom: 10px; color: #4caf50; }
+  .stats { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .stats div { text-align: center; }
+  .stats div h3 { margin: 5px 0; color: #4caf50; }
+  button { background: #4caf50; border: none; color: white; padding: 10px 15px; border-radius: 8px; cursor: pointer; font-size: 16px; margin-top: 10px; }
+  button:hover { background: #45a049; }
+  footer { position: fixed; bottom: 0; width: 100%; max-width: 400px; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0px -2px 10px rgba(0,0,0,0.1); border-top-left-radius: 15px; border-top-right-radius: 15px; }
+  footer div { text-align: center; font-size: 14px; cursor: pointer; }
+  footer div:hover { color: #4caf50; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>EcoQuest</header>
+<div class="container">
+
+  <div class="card">
+    <h2>Welcome, User!</h2>
+    <p>Let's start your eco-journey 🌱</p>
+    <button onclick="startJourney()">Start</button>
+  </div>
+
+  <div class="grid">
+    <div class="grid-item" onclick="recycle('plastic')"><i class="fas fa-bottle"></i><p>Plastic</p></div>
+    <div class="grid-item" onclick="recycle('organic')"><i class="fas fa-apple-alt"></i><p>Organic</p></div>
+    <div class="grid-item" onclick="recycle('glass')"><i class="fas fa-glass-whiskey"></i><p>Glass</p></div>
+    <div class="grid-item" onclick="recycle('paper')"><i class="fas fa-file-alt"></i><p>Paper</p></div>
+  </div>
+
+  <div class="card">
+    <h2>My Recycled Waste</h2>
+    <div class="stats">
+      <div><h3 id="plasticCount">0 kg</h3><p>Plastic</p></div>
+      <div><h3 id="organicCount">0 kg</h3><p>Organic</p></div>
+      <div><h3 id="paperCount">0 kg</h3><p>Paper</p></div>
+    </div>
+    <button onclick="viewDetails()">View Details</button>
+  </div>
+
+  <div class="card">
+    <h2>Income</h2>
+    <p id="income">$0</p>
+    <button onclick="cashOut()">Cash Out</button>
+  </div>
+
+</div>
+
+<footer>
+  <div onclick="navigate('home')">🏠 Home</div>
+  <div onclick="navigate('recycling')">♻️ Recycling</div>
+  <div onclick="navigate('stats')">📊 Stats</div>
+  <div onclick="navigate('profile')">👤 Profile</div>
+</footer>
+
+<script>
+const API_URL = "https://your-backend.com/api"; // Replace with your backend
+
+async function startJourney() {
+  const res = await fetch(`${API_URL}/start`, { method: 'POST' });
+  const data = await res.json();
+  alert(data.message || 'Journey started!');
+}
+
+async function recycle(type) {
+  try {
+    const res = await fetch(`${API_URL}/recycle`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type, weight: 1 })
+    });
+    const data = await res.json();
+    updateStats(data);
+  } catch (err) {
+    console.error(err);
+    alert('Error updating recycling');
+  }
+}
+
+function updateStats(data) {
+  document.getElementById('plasticCount').innerText = `${data.plastic || 0} kg`;
+  document.getElementById('organicCount').innerText = `${data.organic || 0} kg`;
+  document.getElementById('paperCount').innerText = `${data.paper || 0} kg`;
+  document.getElementById('income').innerText = `$${data.income || 0}`;
+}
+
+function viewDetails() { alert('Opening detailed stats...'); }
+function cashOut() { alert('Cash out triggered!'); }
+function navigate(page) { alert(`Navigate to ${page}`); }
+
+// Fetch stats on page load
+window.onload = async () => {
+  try {
+    const res = await fetch(`${API_URL}/stats`);
+    const data = await res.json();
+    updateStats(data);
+  } catch (err) { console.error(err); }
+}
+</script>
+
+</body>
+</html>
